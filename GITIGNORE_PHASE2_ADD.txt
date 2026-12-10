@@ -1,0 +1,11 @@
+# Java builds and local demo data
+build/
+data/
+*.class
+*.jar
+*.ser
+# Editors
+.idea/
+.vscode/
+*.iml
+# Keep existing Phase 1 LaTeX ignore patterns from your repo as well

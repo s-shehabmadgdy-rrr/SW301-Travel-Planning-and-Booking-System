@@ -1,0 +1,21 @@
+sequenceDiagram
+    actor Traveler
+    participant UI as Swing UI
+    participant Trips as TripService
+    participant Store as DataStore
+
+    Traveler->>UI: Enter destination ID and trip dates
+    UI->>Trips: create(travelerId, destinationId, start, end)
+    Trips->>Trips: Validate required dates and date order
+    Trips->>Store: Check destination exists
+    Store-->>Trips: Destination lookup result
+    alt Dates or destination invalid
+        Trips-->>UI: IllegalArgumentException
+        UI-->>Traveler: Show validation error
+    else Valid trip
+        Trips->>Store: nextId()
+        Store-->>Trips: New ID
+        Trips->>Store: Add Trip to trips list
+        Trips-->>UI: Created Trip
+        UI-->>Traveler: Confirm trip creation
+    end

@@ -1,0 +1,17 @@
+stateDiagram-v2
+    [*] --> Planned: Trip created / today before start date
+    Planned --> InProgress: Start date reached
+    InProgress --> Completed: Day after end date
+    Planned --> Planned: Edit dates, start remains in future
+    InProgress --> Planned: Edit dates, new start is in future
+    Planned --> InProgress: Edit dates, today falls within trip dates
+    InProgress --> Completed: Edit dates, end date is before today
+    Planned --> [*]: Trip deleted by its owner
+    InProgress --> [*]: Trip deleted by its owner
+    Completed --> [*]: Trip deleted by its owner
+
+    note right of Planned
+      Lifecycle state is derived from trip dates;
+      it is not stored as a Trip field.
+      The first and last trip dates are active days.
+    end note

@@ -1,0 +1,142 @@
+@startuml
+' Refined Phase 2 class diagram based on merged Java source (before Yaseen's pending PR)
+title Travel Planning and Booking System - Refined Phase 2 Class Diagram
+skinparam classAttributeIconSize 0
+left to right direction
+package "Model (Entities.java)" {
+ class Traveler {
+   +id: int
+   +name: String
+   +email: String
+   +passwordHash: String
+ }
+ class Destination {
+   +id: int
+   +name: String
+   +description: String
+ }
+ class Trip {
+   +id: int
+   +travelerId: int
+   +destinationId: int
+   +startDate: LocalDate
+   +endDate: LocalDate
+   +activities: List<Activity>
+ }
+ class Activity {
+   +id: int
+   +name: String
+   +date: LocalDate
+ }
+ class Hotel {
+   +id: int
+   +destinationId: int
+   +name: String
+   +location: String
+ }
+ class Room {
+   +id: int
+   +hotelId: int
+   +type: String
+   +pricePerNight: double
+   +enabled: boolean
+ }
+ class Booking {
+   +id: int
+   +travelerId: int
+   +roomId: int
+   +checkIn: LocalDate
+   +checkOut: LocalDate
+   +status: String
+ }
+}
+package "Services" {
+ class DataStore {
+   +travelers: List<Traveler>
+   +destinations: List<Destination>
+   +hotels: List<Hotel>
+   +rooms: List<Room>
+   +trips: List<Trip>
+   +bookings: List<Booking>
+   +nextId(): int
+   +load(file: Path): DataStore
+   +save(file: Path): void
+ }
+ class AccountService {
+   +register(name,email,password): Traveler
+   +login(email,password): Traveler
+ }
+ class DestinationService {
+   +getAll(): List<Destination>
+   +search(query): List<Destination>
+   +find(id): Destination
+   +add(name,description): Destination
+   +edit(id,name,description): void
+   +remove(id): void
+ }
+ class TripService {
+   +forTraveler(travelerId): List<Trip>
+   +findOwned(tripId,travelerId): Trip
+   +create(travelerId,destinationId,start,end): Trip
+   +editDates(tripId,travelerId,start,end): void
+   +delete(tripId,travelerId): void
+   +addActivity(tripId,travelerId,name,date): Activity
+   +removeActivity(tripId,travelerId,activityId): void
+ }
+ class HotelService {
+   +forDestination(destinationId): List<Hotel>
+   +forHotel(hotelId): List<Room>
+   +availableRooms(hotelId): List<Room>
+   +addHotel(destinationId,name,location): Hotel
+   +addRoom(hotelId,type,price): Room
+   +updateRoom(roomId,price,enabled): void
+ }
+ class BookingService {
+   +forTraveler(travelerId): List<Booking>
+   +isAvailable(roomId,start,end): boolean
+   +availableRooms(hotelId,start,end): List<Room>
+   +book(travelerId,roomId,start,end): Booking
+   +cancel(bookingId,travelerId): void
+ }
+}
+package "UI" {
+ class MainWindow {
+   -currentUser: Traveler
+   -adminMode: boolean
+   -refresh(): void
+   -accountPage(): JScrollPane
+   -destinationPage(): JScrollPane
+   -tripPage(): JScrollPane
+   -bookingPage(): JScrollPane
+   -adminPage(): JScrollPane
+ }
+ class App {
+   +main(args): void
+ }
+}
+Traveler "1" -- "0..*" Trip
+Traveler "1" -- "0..*" Booking
+Destination "1" -- "0..*" Trip
+Destination "1" -- "0..*" Hotel
+Hotel "1" -- "0..*" Room
+Trip "1" *-- "0..*" Activity
+Room "1" -- "0..*" Booking
+DataStore o-- Traveler
+DataStore o-- Trip
+DataStore o-- Destination
+DataStore o-- Hotel
+DataStore o-- Room
+DataStore o-- Booking
+AccountService --> DataStore
+DestinationService --> DataStore
+TripService --> DataStore
+HotelService --> DataStore
+BookingService --> DataStore
+BookingService --> HotelService
+MainWindow --> AccountService
+MainWindow --> DestinationService
+MainWindow --> TripService
+MainWindow --> HotelService
+MainWindow --> BookingService
+App --> MainWindow
+@enduml

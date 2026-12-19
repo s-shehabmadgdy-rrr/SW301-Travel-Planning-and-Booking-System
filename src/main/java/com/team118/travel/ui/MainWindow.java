@@ -397,7 +397,7 @@ public class MainWindow extends JFrame {
             left(left,label(t.startDate+"  →  "+t.endDate+"    •    "+t.activities.size()+" activities",13,false,MID));gap(left,8);
             left(left,label("TRIP #"+t.id,11,true,TEAL));box.add(new PhotoThumb(destinationName(t.destinationId)),BorderLayout.WEST);box.add(left,BorderLayout.CENTER);
             JPanel actions=row(8);JButton activities=button("Activities",true);activities.addActionListener(e->manageActivities(t));
-            JButton edit=button("Edit dates",false);edit.addActionListener(e->editTrip(t));JButton delete=button("Delete",false);delete.addActionListener(e->action(()->{if(confirm("Delete this trip and its activities?")){trips.delete(t.id,user.id);save();navigate("My Trips");}}));
+            JButton edit=button("Edit trip",false);edit.addActionListener(e->editTrip(t));JButton delete=button("Delete",false);delete.addActionListener(e->action(()->{if(confirm("Delete this trip and its activities?")){trips.delete(t.id,user.id);save();navigate("My Trips");}}));
             actions.add(activities);actions.add(edit);actions.add(delete);box.add(actions,BorderLayout.EAST);left(p,box);gap(p,14);
         }return scroll(p);
     }
@@ -406,21 +406,63 @@ public class MainWindow extends JFrame {
         if(!formDialog("Plan a new trip","Choose your destination and travel dates",new String[]{"Destination","Start date (YYYY-MM-DD)","End date (YYYY-MM-DD)"},new JComponent[]{choice,from,to}))return;
         action(()->{trips.create(user.id,((Destination)choice.getSelectedItem()).id,LocalDate.parse(from.getText().trim()),LocalDate.parse(to.getText().trim()));save();navigate("My Trips");toast("Trip created successfully.");});
     }
-    private void editTrip(Trip trip){JTextField from=input(trip.startDate.toString());JTextField to=input(trip.endDate.toString());
-        if(!formDialog("Edit trip dates","Update the dates for "+destinationName(trip.destinationId),new String[]{"Start date (YYYY-MM-DD)","End date (YYYY-MM-DD)"},new JComponent[]{from,to}))return;
-        action(()->{trips.editDates(trip.id,user.id,LocalDate.parse(from.getText().trim()),LocalDate.parse(to.getText().trim()));save();navigate("My Trips");});
+    private void editTrip(Trip trip){
+        List<Destination> all=destinations.getAll();
+        JComboBox<Destination> choice=new JComboBox<>(all.toArray(new Destination[0]));
+        for(int i=0;i<choice.getItemCount();i++)if(choice.getItemAt(i).id==trip.destinationId){choice.setSelectedIndex(i);break;}
+        JTextField from=input(trip.startDate.toString());JTextField to=input(trip.endDate.toString());
+        if(!formDialog("Edit trip","Change your destination or travel dates",
+                new String[]{"Destination","Start date (YYYY-MM-DD)","End date (YYYY-MM-DD)"},
+                new JComponent[]{choice,from,to}))return;
+        action(()->{
+            Destination selected=(Destination)choice.getSelectedItem();
+            trips.editTrip(trip.id,user.id,selected.id,LocalDate.parse(from.getText().trim()),LocalDate.parse(to.getText().trim()));
+            save();navigate("My Trips");toast("Trip updated successfully.");
+        });
     }
     private void manageActivities(Trip trip){
-        JPanel list=vbox();Runnable refresh=()->{list.removeAll();for(Activity a:trip.activities){JPanel item=new Surface(SKY,12);item.setLayout(new BorderLayout());item.setBorder(new EmptyBorder(10,15,10,15));
-            item.add(label(a.date+"    "+a.name,13,false,INK),BorderLayout.CENTER);
-            JButton remove=button("Remove",false);remove.addActionListener(e->action(()->{trips.removeActivity(trip.id,user.id,a.id);save();refreshActivities(trip,list);navigate("My Trips");}));item.add(remove,BorderLayout.EAST);left(list,item);gap(list,8);}list.revalidate();list.repaint();};
-        refresh.run();JPanel whole=vbox();left(whole,label("Activities",17,true,INK));gap(whole,12);left(whole,list);gap(whole,19);
-        JButton add=button("+  Add activity",true);add.addActionListener(e->{JTextField title=input("");JTextField date=input(trip.startDate.toString());
-            if(formDialog("New activity","Add a stop to your itinerary",new String[]{"Activity name","Date (YYYY-MM-DD)"},new JComponent[]{title,date}))
-                action(()->{trips.addActivity(trip.id,user.id,title.getText(),LocalDate.parse(date.getText().trim()));save();refreshActivities(trip,list);navigate("My Trips");});});left(whole,add);
+        JPanel list=vbox();
+        refreshActivities(trip,list);
+        JPanel whole=vbox();left(whole,label("Activities",17,true,INK));gap(whole,12);left(whole,list);gap(whole,19);
+        JButton add=button("+  Add activity",true);add.addActionListener(e->{
+            JTextField title=input("");JTextField date=input(trip.startDate.toString());
+            if(formDialog("New activity","Add a stop to your itinerary",
+                    new String[]{"Activity name","Date (YYYY-MM-DD)"},new JComponent[]{title,date})){
+                action(()->{
+                    trips.addActivity(trip.id,user.id,title.getText(),LocalDate.parse(date.getText().trim()));
+                    save();refreshActivities(trip,list);
+                });
+            }
+        });left(whole,add);
         showContentDialog(destinationName(trip.destinationId)+" itinerary",trip.startDate+" to "+trip.endDate,whole,710,580);
+        navigate("My Trips"); // Refresh the activity count after closing the itinerary window.
     }
-    private void refreshActivities(Trip trip,JPanel list){list.removeAll();for(Activity a:trip.activities){JPanel r=row(12);r.add(label(a.date+"  •  "+a.name,14,false,INK));JButton remove=button("Remove",false);remove.addActionListener(e->action(()->{trips.removeActivity(trip.id,user.id,a.id);save();refreshActivities(trip,list);}));r.add(remove);left(list,r);gap(list,9);}list.revalidate();list.repaint();}
+    private void editActivity(Trip trip,Activity activity,JPanel list){
+        JTextField name=input(activity.name);JTextField date=input(activity.date.toString());
+        if(!formDialog("Edit activity","Update this stop on your itinerary",
+                new String[]{"Activity name","Date (YYYY-MM-DD)"},new JComponent[]{name,date}))return;
+        action(()->{
+            trips.editActivity(trip.id,user.id,activity.id,name.getText(),LocalDate.parse(date.getText().trim()));
+            save();refreshActivities(trip,list);
+        });
+    }
+    private void refreshActivities(Trip trip,JPanel list){
+        list.removeAll();
+        if(trip.activities.isEmpty()){left(list,label("No activities yet. Add your first stop below.",14,false,MID));gap(list,12);}
+        for(Activity a:trip.activities){
+            JPanel item=new Surface(SKY,12);item.setLayout(new BorderLayout(12,0));item.setBorder(new EmptyBorder(12,15,12,15));
+            item.add(label(a.date+"    "+a.name,14,false,INK),BorderLayout.CENTER);
+            JPanel actions=row(7);
+            JButton edit=button("Edit",false);edit.addActionListener(e->editActivity(trip,a,list));actions.add(edit);
+            JButton remove=button("Remove",false);remove.addActionListener(e->{
+                if(confirm("Remove the activity '"+a.name+"'?")){
+                    action(()->{trips.removeActivity(trip.id,user.id,a.id);save();refreshActivities(trip,list);});
+                }
+            });actions.add(remove);
+            item.add(actions,BorderLayout.EAST);left(list,item);gap(list,9);
+        }
+        list.revalidate();list.repaint();
+    }
 
     // ------ Booking ---------------------------------------------------------
     private JScrollPane bookingsPage(){

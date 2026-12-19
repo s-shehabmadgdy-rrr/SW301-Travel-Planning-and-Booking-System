@@ -19,23 +19,23 @@
 
 | Requirement or design element | Java implementation | UI entry point |
 |---|---|---|
-| Account registration and login | `AccountService`, `Traveler` | `accountPage()` |
-| Browse/search destinations | `DestinationService`, `Destination` | `destinationPage()` |
+| Account registration and login | `AccountService`, `Traveler` | `buildAuthScreen()` |
+| Browse/search destinations | `DestinationService`, `Destination` | `destinationsPage()` |
 | Show hotels and rooms | `HotelService`, `Hotel`, `Room` | Destination detail action |
-| Create, edit, delete trips | `TripService`, `Trip` | `tripPage()` |
-| Add/remove trip activities | `TripService`, `Activity` | Trip activity actions |
-| Edit activity display values | `Trip` and `Activity` | Edit activity action (see note below) |
-| Room availability and booking | `BookingService`, `Booking`, `Room` | `bookingPage()` |
+| Create, edit, delete trips | `TripService`, `Trip` | `tripsPage()` |
+| Add/edit/remove trip activities | `TripService`, `Activity` | Trip activity actions |
+| Edit activity name/date | `TripService.editActivity()` | Edit action in itinerary dialog |
+| Room availability and booking | `BookingService`, `Booking`, `Room` | `bookingsPage()` |
 | Cancel booking | `BookingService.cancel()` | Booking cancel action |
 | Admin destination management | `DestinationService` | `adminPage()` |
 | Admin hotel and room management | `HotelService` | `adminPage()` |
-| Persistent local data | `DataStore.save()/load()` | `App` and UI `perform()` |
+| Persistent local data | `DataStore.save()/load()` | `App` and UI `action()` |
 
-**Yaseen integration note:** This UI uses the existing `TripService` method signatures from the merged `main` snapshot. If Yaseen adds new operations or changes signatures, the new branch should be merged into `main` first, then compile/test the UI against the merged service. The UI's activity edit action currently validates ownership through `TripService.findOwned()` and edits public `Activity` fields because the provided TripService has no `editActivity()` method. Once Yaseen provides it, this one action can delegate to the service for a cleaner design.
+**Yaseen integration completed:** The merged `TripService` provides `editTrip()` and `editActivity()`. The UI now calls both service methods (rather than changing model fields directly), saves through `DataStore`, and updates the trip/activity display. Yaseen's original diagrams were moved without editing their content.
 
 ## UI scope
 
-This is a **basic-to-moderate functional desktop GUI** built entirely in Java Swing. It uses tables, tab navigation, forms, validation feedback, confirmations, and no external web service. It is suitable for demonstrating the Phase 1 core features; it is not a production system. Admin demo authentication is only a local demonstration PIN (`SW301_ADMIN_PIN`; starter fallback `1180`) and is **not secure deployment authentication**.
+This is a **basic-to-moderate functional desktop GUI** built entirely in Java Swing. It uses tables, tab navigation, forms, validation feedback, confirmations, and no external web service. It is suitable for demonstrating the Phase 1 core features; it is not a production system. Admin demo authentication uses a hard-coded local password (`Admin123!`) and is **not secure deployment authentication**.
 
 ## Run and test
 

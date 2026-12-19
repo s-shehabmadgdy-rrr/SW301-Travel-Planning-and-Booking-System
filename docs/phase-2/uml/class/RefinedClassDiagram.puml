@@ -1,5 +1,5 @@
 @startuml
-' Refined Phase 2 class diagram based on merged Java source (before Yaseen's pending PR)
+' Refined Phase 2 class diagram: reviewed against Team 118 merged Java implementation
 title Travel Planning and Booking System - Refined Phase 2 Class Diagram
 skinparam classAttributeIconSize 0
 left to right direction
@@ -51,6 +51,9 @@ package "Model (Entities.java)" {
  }
 }
 package "Services" {
+ class DemoSeeder {
+   +seedIfNeeded(data: DataStore): boolean
+ }
  class DataStore {
    +travelers: List<Traveler>
    +destinations: List<Destination>
@@ -79,20 +82,28 @@ package "Services" {
    +findOwned(tripId,travelerId): Trip
    +create(travelerId,destinationId,start,end): Trip
    +editDates(tripId,travelerId,start,end): void
+   +editTrip(tripId,travelerId,destinationId,start,end): void
    +delete(tripId,travelerId): void
    +addActivity(tripId,travelerId,name,date): Activity
+   +editActivity(tripId,travelerId,activityId,name,date): void
    +removeActivity(tripId,travelerId,activityId): void
  }
  class HotelService {
    +forDestination(destinationId): List<Hotel>
+   +hotel(id): Hotel
    +forHotel(hotelId): List<Room>
+   +room(id): Room
    +availableRooms(hotelId): List<Room>
    +addHotel(destinationId,name,location): Hotel
+   +editHotel(hotelId,name,location): void
+   +removeHotel(hotelId): void
    +addRoom(hotelId,type,price): Room
    +updateRoom(roomId,price,enabled): void
+   +removeRoom(roomId): void
  }
  class BookingService {
    +forTraveler(travelerId): List<Booking>
+   +findOwned(bookingId,travelerId): Booking
    +isAvailable(roomId,start,end): boolean
    +availableRooms(hotelId,start,end): List<Room>
    +book(travelerId,roomId,start,end): Booking
@@ -101,14 +112,20 @@ package "Services" {
 }
 package "UI" {
  class MainWindow {
-   -currentUser: Traveler
-   -adminMode: boolean
-   -refresh(): void
-   -accountPage(): JScrollPane
-   -destinationPage(): JScrollPane
-   -tripPage(): JScrollPane
-   -bookingPage(): JScrollPane
+   -user: Traveler
+   -admin: boolean
+   -rootCards: CardLayout
+   +MainWindow(data: DataStore)
+   -buildAuthScreen(): JPanel
+   -buildAppShell(): JPanel
+   -overviewPage(): JScrollPane
+   -destinationsPage(): JScrollPane
+   -tripsPage(): JScrollPane
+   -bookingsPage(): JScrollPane
    -adminPage(): JScrollPane
+   -editTrip(trip: Trip): void
+   -manageActivities(trip: Trip): void
+   -editActivity(trip: Trip, activity: Activity, list: JPanel): void
  }
  class App {
    +main(args): void
@@ -139,4 +156,6 @@ MainWindow --> TripService
 MainWindow --> HotelService
 MainWindow --> BookingService
 App --> MainWindow
+App --> DemoSeeder
+DemoSeeder --> DataStore
 @enduml

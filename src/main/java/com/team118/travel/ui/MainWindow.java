@@ -9,12 +9,18 @@ import java.time.temporal.ChronoUnit;
 import java.util.List;
 import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.DefaultTableCellRenderer;
+import javax.swing.plaf.basic.BasicTabbedPaneUI;
+import javax.swing.border.EmptyBorder;
 
 /** Team 118 desktop interface. Owner: Shehab. Uses existing team service APIs. */
 public class MainWindow extends JFrame {
-    private static final Color NAVY = new Color(28, 47, 76);
-    private static final Color BLUE = new Color(42, 98, 181);
-    private static final Color BACKGROUND = new Color(245, 247, 251);
+    private static final Color NAVY = new Color(17, 32, 57);
+    private static final Color SIDEBAR = new Color(17, 32, 57);
+    private static final Color ACCENT = new Color(24, 175, 156);
+    private static final Color BORDER = new Color(221, 229, 239);
+    private static final Color BLUE = new Color(35, 101, 191);
+    private static final Color BACKGROUND = new Color(243, 247, 251);
     private static final Color MUTED = new Color(92, 105, 122);
     private final DataStore data;
     private final AccountService accounts;
@@ -24,6 +30,8 @@ public class MainWindow extends JFrame {
     private final BookingService bookings;
     private final JTabbedPane tabs = new JTabbedPane();
     private final JLabel sessionLabel = new JLabel("Guest");
+    private final JButton[] navButtons = new JButton[6];
+    private final JLabel sidebarUser = new JLabel("GUEST SESSION");
     private Traveler currentUser;
     private boolean adminMode;
     private String searchText = "";
@@ -37,49 +45,228 @@ public class MainWindow extends JFrame {
         this.hotels = new HotelService(data);
         this.bookings = new BookingService(data, hotels);
         setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
-        setSize(1130, 760);
-        setMinimumSize(new Dimension(860, 600));
+        setSize(1250, 820);
+        setMinimumSize(new Dimension(980, 650));
         setLocationRelativeTo(null);
         getContentPane().setBackground(BACKGROUND);
         setLayout(new BorderLayout());
 
-        JPanel top = new JPanel(new BorderLayout(12, 5));
-        top.setBackground(NAVY);
-        top.setBorder(BorderFactory.createEmptyBorder(16, 23, 15, 23));
-        JLabel title = new JLabel("TRAVEL PLANNING  /  TEAM 118");
-        title.setForeground(Color.WHITE);
-        title.setFont(new Font("SansSerif", Font.BOLD, 21));
-        top.add(title, BorderLayout.WEST);
-        sessionLabel.setForeground(Color.WHITE);
-        sessionLabel.setFont(new Font("SansSerif", Font.PLAIN, 13));
-        top.add(sessionLabel, BorderLayout.EAST);
-        add(top, BorderLayout.NORTH);
+        // A fixed sidebar makes navigating the desktop application straightforward.
+        JPanel sidebar = new JPanel(new BorderLayout());
+        sidebar.setPreferredSize(new Dimension(234, 0));
+        sidebar.setBackground(SIDEBAR);
+        sidebar.setBorder(new EmptyBorder(26, 15, 18, 15));
 
-        tabs.setFont(new Font("SansSerif", Font.BOLD, 13));
-        tabs.setBackground(Color.WHITE);
-        add(tabs, BorderLayout.CENTER);
-        JLabel bottom = new JLabel("  SW301 · Java Swing desktop application · No real payments");
+        JPanel brand = new JPanel();
+        brand.setOpaque(false);
+        brand.setLayout(new BoxLayout(brand, BoxLayout.Y_AXIS));
+        JLabel logo = new JLabel("N O M A D");
+        logo.setFont(new Font("SansSerif", Font.BOLD, 25));
+        logo.setForeground(Color.WHITE);
+        addLeft(brand, logo);
+        JLabel brandSub = new JLabel("TRAVEL  /  TEAM 118");
+        brandSub.setFont(new Font("SansSerif", Font.BOLD, 10));
+        brandSub.setForeground(new Color(151, 178, 203));
+        addLeft(brand, brandSub);
+        brand.add(Box.createVerticalStrut(42));
+        JLabel menuLabel = new JLabel("WORKSPACE");
+        menuLabel.setForeground(new Color(124, 150, 179));
+        menuLabel.setFont(new Font("SansSerif", Font.BOLD, 11));
+        addLeft(brand, menuLabel);
+        brand.add(Box.createVerticalStrut(12));
+        String[] labels = {"Overview", "Account", "Destinations", "My Trips", "My Bookings", "Admin"};
+        for (int i = 0; i < labels.length; i++) {
+            final int index = i;
+            JButton button = new JButton(labels[i]);
+            button.setHorizontalAlignment(SwingConstants.LEFT);
+            button.setBorder(new EmptyBorder(13, 17, 13, 12));
+            button.setMaximumSize(new Dimension(Integer.MAX_VALUE, 47));
+            button.setFont(new Font("SansSerif", Font.BOLD, 13));
+            button.setFocusPainted(false);
+            button.setContentAreaFilled(true);
+            button.setOpaque(true);
+            button.setBorderPainted(false);
+            button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+            button.addActionListener(e -> tabs.setSelectedIndex(index));
+            navButtons[i] = button;
+            addLeft(brand, button);
+            brand.add(Box.createVerticalStrut(6));
+        }
+        sidebar.add(brand, BorderLayout.NORTH);
+        JPanel sideFoot = new JPanel();
+        sideFoot.setLayout(new BoxLayout(sideFoot, BoxLayout.Y_AXIS));
+        sideFoot.setOpaque(false);
+        sidebarUser.setForeground(new Color(170, 194, 218));
+        sidebarUser.setFont(new Font("SansSerif", Font.BOLD, 11));
+        addLeft(sideFoot, sidebarUser);
+        sideFoot.add(Box.createVerticalStrut(9));
+        JLabel course = new JLabel("SW301  •  JAVA 21");
+        course.setForeground(new Color(111, 143, 175));
+        course.setFont(new Font("SansSerif", Font.PLAIN, 11));
+        addLeft(sideFoot, course);
+        sidebar.add(sideFoot, BorderLayout.SOUTH);
+        add(sidebar, BorderLayout.WEST);
+
+        JPanel mainArea = new JPanel(new BorderLayout());
+        mainArea.setBackground(BACKGROUND);
+        JPanel top = new JPanel(new BorderLayout(12, 5));
+        top.setBackground(Color.WHITE);
+        top.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createMatteBorder(0, 0, 1, 0, BORDER),
+            new EmptyBorder(17, 30, 17, 30)));
+        JLabel title = new JLabel("TRAVEL PLANNING & BOOKING");
+        title.setForeground(NAVY);
+        title.setFont(new Font("SansSerif", Font.BOLD, 13));
+        top.add(title, BorderLayout.WEST);
+        sessionLabel.setForeground(MUTED);
+        sessionLabel.setFont(new Font("SansSerif", Font.BOLD, 12));
+        top.add(sessionLabel, BorderLayout.EAST);
+        mainArea.add(top, BorderLayout.NORTH);
+        tabs.setUI(new BasicTabbedPaneUI() {
+            @Override protected int calculateTabAreaHeight(int placement, int runCount, int maxTabHeight) { return 0; }
+            @Override protected void paintTabArea(Graphics g, int placement, int selectedIndex) { }
+        });
+        tabs.setBackground(BACKGROUND);
+        tabs.addChangeListener(e -> updateNavigation());
+        mainArea.add(tabs, BorderLayout.CENTER);
+        JPanel footer = new JPanel(new BorderLayout());
+        footer.setBackground(Color.WHITE);
+        footer.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createMatteBorder(1, 0, 0, 0, BORDER),
+            new EmptyBorder(9, 28, 9, 28)));
+        JLabel bottom = new JLabel("TEAM 118   •   LOCAL DESKTOP DEMO   •   NO REAL PAYMENTS");
+        bottom.setFont(new Font("SansSerif", Font.PLAIN, 10));
         bottom.setForeground(MUTED);
-        bottom.setBorder(BorderFactory.createEmptyBorder(7, 14, 9, 10));
-        add(bottom, BorderLayout.SOUTH);
+        footer.add(bottom, BorderLayout.WEST);
+        mainArea.add(footer, BorderLayout.SOUTH);
+        add(mainArea, BorderLayout.CENTER);
         refresh();
+    }
+
+    private void updateNavigation() {
+        int selected = tabs.getSelectedIndex();
+        for (int i = 0; i < navButtons.length; i++) {
+            JButton b = navButtons[i];
+            if (b == null) continue;
+            boolean active = selected == i;
+            b.setBackground(active ? new Color(37, 65, 94) : SIDEBAR);
+            b.setForeground(active ? Color.WHITE : new Color(184, 202, 221));
+        }
     }
 
     private JPanel page(String heading, String subtitle) {
         JPanel page = new JPanel();
         page.setLayout(new BoxLayout(page, BoxLayout.Y_AXIS));
         page.setBackground(BACKGROUND);
-        page.setBorder(BorderFactory.createEmptyBorder(22, 25, 25, 25));
+        page.setBorder(BorderFactory.createEmptyBorder(29, 32, 32, 32));
+        JLabel eyebrow = new JLabel("YOUR TRAVEL WORKSPACE  /  TEAM 118");
+        eyebrow.setForeground(ACCENT);
+        eyebrow.setFont(new Font("SansSerif", Font.BOLD, 11));
+        addLeft(page, eyebrow);
+        page.add(Box.createVerticalStrut(9));
         JLabel headingLabel = new JLabel(heading);
         headingLabel.setForeground(NAVY);
-        headingLabel.setFont(new Font("SansSerif", Font.BOLD, 23));
+        headingLabel.setFont(new Font("SansSerif", Font.BOLD, 29));
         addLeft(page, headingLabel);
+        page.add(Box.createVerticalStrut(5));
         JLabel subtitleLabel = new JLabel(subtitle);
         subtitleLabel.setForeground(MUTED);
-        subtitleLabel.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        subtitleLabel.setFont(new Font("SansSerif", Font.PLAIN, 14));
         addLeft(page, subtitleLabel);
-        page.add(Box.createVerticalStrut(18));
+        page.add(Box.createVerticalStrut(23));
         return page;
+    }
+
+    private JPanel panelCard() {
+        JPanel card = new JPanel(new BorderLayout());
+        card.setBackground(Color.WHITE);
+        card.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(BORDER, 1), new EmptyBorder(18, 20, 18, 20)));
+        return card;
+    }
+
+    private JPanel metric(String label, String value, String hint) {
+        JPanel card = panelCard();
+        card.setPreferredSize(new Dimension(215, 116));
+        JPanel inner = new JPanel();
+        inner.setLayout(new BoxLayout(inner, BoxLayout.Y_AXIS));
+        inner.setBackground(Color.WHITE);
+        JLabel name = new JLabel(label.toUpperCase());
+        name.setForeground(MUTED);
+        name.setFont(new Font("SansSerif", Font.BOLD, 11));
+        addLeft(inner, name);
+        inner.add(Box.createVerticalStrut(8));
+        JLabel number = new JLabel(value);
+        number.setForeground(NAVY);
+        number.setFont(new Font("SansSerif", Font.BOLD, 30));
+        addLeft(inner, number);
+        inner.add(Box.createVerticalStrut(5));
+        JLabel sub = new JLabel(hint);
+        sub.setForeground(ACCENT);
+        sub.setFont(new Font("SansSerif", Font.PLAIN, 11));
+        addLeft(inner, sub);
+        card.add(inner, BorderLayout.CENTER);
+        return card;
+    }
+
+    private JScrollPane overviewPage() {
+        JPanel page = page("Where to next?", "Plan memorable trips, find places to stay, and keep every detail together.");
+        JPanel hero = new JPanel(new BorderLayout()) {
+            @Override protected void paintComponent(Graphics g) {
+                Graphics2D g2 = (Graphics2D) g.create();
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+                g2.setPaint(new GradientPaint(0, 0, new Color(30, 88, 133), getWidth(), getHeight(), new Color(26, 164, 147)));
+                g2.fillRoundRect(0, 0, getWidth(), getHeight(), 20, 20);
+                g2.setColor(new Color(255, 255, 255, 22));
+                g2.fillOval(getWidth() - 185, -90, 340, 340);
+                g2.dispose();
+                super.paintComponent(g);
+            }
+        };
+        hero.setOpaque(false);
+        hero.setBorder(new EmptyBorder(27, 30, 27, 30));
+        hero.setMaximumSize(new Dimension(Integer.MAX_VALUE, 150));
+        JPanel heroText = new JPanel();
+        heroText.setOpaque(false);
+        heroText.setLayout(new BoxLayout(heroText, BoxLayout.Y_AXIS));
+        JLabel welcome = new JLabel(currentUser == null ? "YOUR NEXT ADVENTURE STARTS HERE" : "WELCOME BACK, " + currentUser.name.toUpperCase());
+        welcome.setFont(new Font("SansSerif", Font.BOLD, 20));
+        welcome.setForeground(Color.WHITE);
+        addLeft(heroText, welcome);
+        heroText.add(Box.createVerticalStrut(10));
+        JLabel message = new JLabel("Explore destinations, create plans and manage reservations in one place.");
+        message.setForeground(new Color(229, 246, 247));
+        message.setFont(new Font("SansSerif", Font.PLAIN, 12));
+        addLeft(heroText, message);
+        hero.add(heroText, BorderLayout.CENTER);
+        addLeft(page, hero);
+        page.add(Box.createVerticalStrut(22));
+        JLabel section = new JLabel("AT A GLANCE");
+        section.setForeground(NAVY);
+        section.setFont(new Font("SansSerif", Font.BOLD, 13));
+        addLeft(page, section);
+        page.add(Box.createVerticalStrut(13));
+        int personalTrips = currentUser == null ? 0 : trips.forTraveler(currentUser.id).size();
+        long activeBookings = currentUser == null ? 0 : bookings.forTraveler(currentUser.id).stream().filter(b -> "CONFIRMED".equals(b.status)).count();
+        JPanel numbers = new JPanel(new GridLayout(1, 3, 14, 0));
+        numbers.setOpaque(false);
+        numbers.setMaximumSize(new Dimension(Integer.MAX_VALUE, 130));
+        numbers.add(metric("Destinations", String.valueOf(destinations.getAll().size()), "Places to explore"));
+        numbers.add(metric("Your trips", String.valueOf(personalTrips), "Saved plans"));
+        numbers.add(metric("Bookings", String.valueOf(activeBookings), "Active reservations"));
+        addLeft(page, numbers);
+        page.add(Box.createVerticalStrut(25));
+        JLabel quick = new JLabel("QUICK ACTIONS");
+        quick.setForeground(NAVY);
+        quick.setFont(new Font("SansSerif", Font.BOLD, 13));
+        addLeft(page, quick);
+        page.add(Box.createVerticalStrut(11));
+        JPanel shortcuts = actions();
+        action(shortcuts, "Explore destinations", true, () -> tabs.setSelectedIndex(2));
+        action(shortcuts, "Plan a trip", true, () -> tabs.setSelectedIndex(3));
+        action(shortcuts, "Manage bookings", true, () -> tabs.setSelectedIndex(4));
+        addLeft(page, shortcuts);
+        return wrap(page);
     }
 
     private void addLeft(JPanel container, JComponent item) {
@@ -88,19 +275,24 @@ public class MainWindow extends JFrame {
     }
 
     private JPanel actions() {
-        JPanel bar = new JPanel(new FlowLayout(FlowLayout.LEFT, 9, 7));
+        JPanel bar = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 9));
         bar.setBackground(Color.WHITE);
-        bar.setMaximumSize(new Dimension(Integer.MAX_VALUE, 55));
-        bar.setBorder(BorderFactory.createLineBorder(new Color(230, 235, 243)));
+        bar.setMaximumSize(new Dimension(Integer.MAX_VALUE, 74));
+        bar.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(BORDER, 1), new EmptyBorder(5, 9, 5, 9)));
         return bar;
     }
 
     private void action(JPanel bar, String label, boolean enabled, Runnable operation) {
         JButton button = new JButton(label);
-        button.setFont(new Font("SansSerif", Font.PLAIN, 12));
-        button.setForeground(BLUE);
-        button.setBackground(Color.WHITE);
+        button.setFont(new Font("SansSerif", Font.BOLD, 12));
+        button.setForeground(Color.WHITE);
+        button.setBackground(BLUE);
+        button.setOpaque(true);
+        button.setBorderPainted(false);
+        button.setBorder(new EmptyBorder(11, 15, 11, 15));
         button.setFocusPainted(false);
+        button.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         button.setEnabled(enabled);
         button.addActionListener(e -> perform(operation));
         bar.add(button);
@@ -112,11 +304,30 @@ public class MainWindow extends JFrame {
         };
         for (Object[] row : rows) model.addRow(row);
         JTable table = new JTable(model);
-        table.setRowHeight(29);
+        table.setRowHeight(43);
         table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
         table.setFillsViewportHeight(true);
+        table.setShowVerticalLines(false);
+        table.setShowHorizontalLines(true);
+        table.setGridColor(new Color(237, 241, 247));
+        table.setSelectionBackground(new Color(217, 242, 237));
+        table.setSelectionForeground(NAVY);
+        table.setBackground(Color.WHITE);
         table.setFont(new Font("SansSerif", Font.PLAIN, 13));
+        table.setIntercellSpacing(new Dimension(10, 0));
         table.getTableHeader().setFont(new Font("SansSerif", Font.BOLD, 12));
+        table.getTableHeader().setBackground(new Color(235, 242, 249));
+        table.getTableHeader().setForeground(NAVY);
+        table.getTableHeader().setPreferredSize(new Dimension(0, 43));
+        table.setDefaultRenderer(Object.class, new DefaultTableCellRenderer() {
+            @Override public Component getTableCellRendererComponent(JTable t, Object value,
+                     boolean selected, boolean focus, int row, int column) {
+                super.getTableCellRendererComponent(t, value, selected, focus, row, column);
+                setBorder(new EmptyBorder(0, 10, 0, 10));
+                if (!selected) { setBackground(row % 2 == 0 ? Color.WHITE : new Color(249, 251, 253)); setForeground(NAVY); }
+                return this;
+            }
+        });
         table.setAutoCreateRowSorter(true);
         return table;
     }
@@ -124,8 +335,9 @@ public class MainWindow extends JFrame {
     private void addTable(JPanel page, JTable table) {
         JScrollPane scroll = new JScrollPane(table);
         scroll.setAlignmentX(Component.LEFT_ALIGNMENT);
-        scroll.setBorder(BorderFactory.createLineBorder(new Color(225, 230, 240)));
-        scroll.setPreferredSize(new Dimension(900, 360));
+        scroll.setBorder(BorderFactory.createLineBorder(BORDER));
+        scroll.setPreferredSize(new Dimension(900, 355));
+        scroll.getViewport().setBackground(Color.WHITE);
         page.add(scroll);
     }
 
@@ -147,12 +359,15 @@ public class MainWindow extends JFrame {
                 currentUser == null ? "Guest · please log in" : "Signed in: " + currentUser.name);
         int selected = tabs.getSelectedIndex();
         tabs.removeAll();
+        tabs.addTab("Overview", overviewPage());
         tabs.addTab("Account", accountPage());
         tabs.addTab("Destinations", destinationPage());
         tabs.addTab("My Trips", tripPage());
         tabs.addTab("My Bookings", bookingPage());
         tabs.addTab("Admin", adminPage());
         if (selected >= 0) tabs.setSelectedIndex(Math.min(selected, tabs.getTabCount() - 1));
+        sidebarUser.setText(adminMode ? "ADMIN DEMO" : currentUser == null ? "GUEST SESSION" : currentUser.name.toUpperCase());
+        updateNavigation();
     }
 
     private void perform(Runnable operation) {

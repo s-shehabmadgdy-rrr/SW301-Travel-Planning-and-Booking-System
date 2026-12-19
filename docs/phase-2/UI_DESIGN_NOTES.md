@@ -15,3 +15,9 @@ No JavaFX, JavaScript, CSS framework or external Swing styling library. Uses Jav
 ## Integration
 
 Yaseen's revised TripService may introduce API changes. After his PR merges, compile, run tests, and manually exercise create/edit/delete trip and activity features. If the API changes, update `MainWindow.java` and `RefinedClassDiagram.puml` together.
+
+## Final UI polish (December 2026)
+
+Replaced the default Swing `JOptionPane` forms with branded Java Swing modal windows. Registration, login, trip dates, booking dates, activity creation/editing, and several admin forms use grouped labeled fields; selection uses a scrollable selection dialog; errors, confirmation messages and successful actions use a consistent visual design. All forms are native Java Swing, so no external CSS, JavaScript or Tailwind dependency is needed.
+
+No team-owned service classes were edited. The project still requires an end-to-end interactive review after all teammates' branches are merged. This is a demonstration UI, not production-grade access control.

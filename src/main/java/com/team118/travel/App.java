@@ -11,6 +11,7 @@ public class App {
         try { UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName()); }
         catch (Exception ignored) { }
         DataStore data = DataStore.load(Paths.get("data", "travel.ser"));
+        if (DemoSeeder.seedIfNeeded(data)) data.save(Paths.get("data", "travel.ser"));
         SwingUtilities.invokeLater(() -> new MainWindow(data).setVisible(true));
     }
 }

@@ -1,0 +1,27 @@
+sequenceDiagram
+    actor Traveler
+    participant UI as Swing UI
+    participant Trips as TripService
+    participant Store as DataStore
+    participant Trip as Owned Trip
+
+    Traveler->>UI: Enter trip ID, activity name, and date
+    UI->>Trips: addActivity(tripId, travelerId, name, date)
+    Trips->>Store: Find trip matching tripId and travelerId
+    Store-->>Trips: Owned Trip or not found
+    alt Trip not owned or does not exist
+        Trips-->>UI: IllegalArgumentException
+        UI-->>Traveler: Show access error
+    else Trip is owned
+        Trips->>Trips: Validate activity name and date within trip
+        alt Activity data invalid
+            Trips-->>UI: IllegalArgumentException
+            UI-->>Traveler: Show validation error
+        else Activity data valid
+            Trips->>Store: nextId()
+            Store-->>Trips: New ID
+            Trips->>Trip: Add Activity to activities
+            Trips-->>UI: Created Activity
+            UI-->>Traveler: Confirm activity creation
+        end
+    end

@@ -6,3 +6,6 @@ $files = @(Get-ChildItem 'src/main/java','src/test/java' -Recurse -Filter '*.jav
 if ($LASTEXITCODE -ne 0) { throw 'Compilation failed.' }
 & java -cp 'build/classes' com.team118.travel.SmokeTest
 if ($LASTEXITCODE -ne 0) { throw 'Tests failed.' }
+
+& java -cp 'build/classes' com.team118.travel.DemoSeedSmokeTest
+if ($LASTEXITCODE -ne 0) { throw 'Demo data tests failed.' }

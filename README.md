@@ -6,7 +6,7 @@ SW301 - Object-Oriented Analysis and Design, Phase 2 (Java).
 
 - Shehab Osama Magdy - 202402196: Java Swing UI, integration, documentation.
 - Maya Sameh Aboamer - 202401080: Account and destination services.
-- Yaseen Mohammed Bilal - 202400463: Trip and activity services (pending team merge).
+- Yaseen Mohammed Bilal - 202400463: Trip and activity services (merged).
 - Abdelrhman Khaled - 202400161: Hotel and booking services.
 
 ## Run on Windows (JDK 21)
@@ -20,7 +20,7 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\scripts\run.ps1
 ```
 
-The interface offers Overview, Account, Destinations, My Trips, My Bookings and Admin pages. The admin PIN is a local **demo-only** setting, not production authentication. No real payment processing.
+NOMAD launches on a login-first screen, followed by an Overview, Destinations, My Trips, My Bookings and role-specific Admin workspace. Local demo credentials: traveler `demo@nomad.app` / `Demo123!` and admin `admin@nomad.app` / `Admin123!` (classroom demo only, not production authentication). No real payment processing.
 
 ## Repository structure
 
